@@ -1,204 +1,132 @@
 <h1>
   <span class="prefix"></span>
-  <span class="headline">Deep Learning Project: PyTorch or Keras</span>
+  <span class="headline">Deep Learning Project:  Building an Image Classifier for Detecting Plant Diseases using PyTorch</span>
 </h1>
 
-## About
-For this project, you will design, train, and evaluate a deep learning model to solve a real-world problem of your choice. You will:
-1. Select a data set that aligns with one of the themes from the course (image classification, text classification, or transfer learning).
-2. Preprocess the data set to make it suitable for training a deep learning model.
-3. Design and implement an appropriate architecture (CNN, RNN, or transfer learning).
-4. Train and optimize your model using techniques learned in class.
-5. Evaluate the model’s performance and document your findings.
+## Problem Statement
 
-You will also present your project to the class.
+As a data scientist for an agriculture tech company, the task is to build an image classification model to detect plant diseases from leaf images.  The company aims to help farmers identify diseases in their crops early on, to reduce losses and improve crop yields. 
 
-**Note:** We are including a predefined project option if you are uncertain where to start, see the [`project-plants`](./project-plants/) directory.
+**Goal:** Have the model classify images into multiple categories, such as healthy leaves or specific diseases (e.g., "Powdery Mildew," "Rust," "Leaf Spot") so that the identification can help farmers take targeted action to treat their crops as soon as possible.
 
 ---
 
-## Prerequisites
-- Understand how neural networks work
-- Run a neural network using PyTorch or Keras
+## In this Repo
+
+You'll find:
+- This `README.md`
+- *data* folder with **NOT** the PlantVillage folder containing the split train and val datasets, this folder is 800MB large and too large to upload to gitup.  Data can be accessed from [Kaggle](https://www.kaggle.com/datasets/mohitsingh1804/plantvillage)
+- *code* folder containing 3 notebooks
+- *assests* folder containing images
+- Presentation
 
 ---
 
-## Deliverables
+## Data Set
+-  The [PlantVillage Dataset](https://www.kaggle.com/datasets/mohitsingh1804/plantvillage) from Kaggle was used as the data source, with over 54,000 images.  Furthermore, the datasets are already split into training and test sets, and are separated into classes of healthy or disease/parasite/etc.
+-  Further background understanding can be read at this [Research Article](https://www.frontiersin.org/journals/artificial-intelligence/articles/10.3389/frai.2022.868926/full)
+-  Because of the size of the dataset, Google Colab time out and disconnected the GPU, requiring the deep learning to occur on the local hard drive.  To reduce the time and intensity of the process, the dataset was reduce by about half.  The following folders of crops were kept and not kept
+            | Crops Trained On | Crops Set Aside |
+            |------------------|-----------------|
+            | Apple            | Orange          |
+            | Blueberry        | Soybean         |
+            | Cherry           | Tomato          |
+            | Corn             |                 |
+            | Grape            |                 |
+            | Peach            |                 |
+            | Pepper           |                 |
+            | Potato           |                 |
+            | Raspberry        |                 |
+            | Squash           |                 |
+            | Strawberry       |                 |
 
-Materials must be submitted by the date provided by your instructor.
+- In the end, we kept 20,455 images from the 43,483 training images and 5000 of the 10,900 validation images.
+---
 
-Your technical report will be hosted on GitHub Enterprise. Make sure it includes:
+## Model Architecture & Training Process
 
-1. A **README.md** (that isn't this file) summarizing:
-   - Problem statement and data set.
-   - Model architecture and training process.
-   - Results and key takeaways.
-2. **Jupyter notebook(s)**: Include all code, visualizations, and explanations.  It does not have to be in just one notebook.
-3. **Data set link**: Provide a link to your chosen data set.
-4. Presentation slides for presenting your project to the class.
-5. Any other necessary files (images, etc.)
+To implement deep learning, instead of working in Jupyter Lab, we worked in Google Colab to avail the free GPU.  However, there were many issues trying to access the data, in either uploading them to Google Drive or getting stuck running with no GPU during model training. 
 
-**Submit your repo via google classroom.**
+Regardless, the following steps were taken in PyTorch:
+
+1. Resized image size to 224x224 pixels
+2. Normalized image data
+3. Applied data augmentation like random rotations or flips to improve generalizations within the training dataset.
+4. Used the pre-trained model **ResNet18** and **Vision Transformation a.k.a ViT** from torchvision.models for the multi-class plant disease classification task
+5. Trained the model and used a suitable loss function, cross-entropy, and optimizer, Adam.
+6. Evaluated the model on the validation set using the overall model accuracy and determined classification report.
+7. Visualized on the Confusion Matrix
+
+The "settings" or input values are mostly standard inputs (i.e. what we learned in class or by researching the modules, what is the standard default).  If Google Colab and it's GPU had been available, I might have experimented a bit more, but there was the computing power and time constraint.
+
+### ResNet18
+A type of CNN that's a popular architecture used for computer vision.  The benefits are:
+
+- It's a pretrained model
+- The gradients flow better through deeper networks
+- It's considered "lightweight", so good for limited computational resources or when speed is critical.  Also allows for faster experimentation.
+- It tends to perform better on medium-sized datasets, especially image classificaion tasks.
+- It can better capture local spatial features
+
+### ViT
+Uses the Transformer architecture for computer vision tasks.  The benefits are:
+
+- It's pretrained on a massive dataset so a better performance than CNN's 
+- It's used for image classifcation on large datasets.
+- It's able to caputre more global context more effectively than CNN's.
+- Better able to capture relationships and analyze in complex images.
+
+Creating a hybrid architechture of the 2 is common.  So I wanted to see how the 2 performed separately to compare.
 
 ---
 
-## Project Guidelines
+## Results
 
-### Data Set Selection
-- Choose a data set from a publicly available source (e.g., [Kaggle](https://www.kaggle.com/discussions/general/199837), [UCI](https://archive.ics.uci.edu/datasets), or [TensorFlow Datasets](https://www.tensorflow.org/datasets)).
-- The data set should have at least **1,000 samples** and include at least **three classes** for classification tasks.
-- Ensure that the data set requires meaningful preprocessing (e.g., text tokenization, resizing images, or data augmentation).
+For the evaluation, the Classification , Normalized Confusion Matrix, Precision-Recall Curve, and Loss and Accuracy Curve plots were used to better understand the results.
 
-### Example Data Sets
+- <ins>Classification Report:<ins>
+  Provides strengths and weaknesses beyond overall accuracy through precision, recall, F1-score.
+  
+- <ins>Normalized Confusion Matrix<ins>
+  Shows detailed error patterns class-by-class.  Useful in comparing between diseases and healthy classes
+  
+- <ins>Precision-Recall Curve<ins>
+  Shows the tradeoff between precision and recall per class, which is critical for rare diseases.
+  
+- <ins>Loss and Accuracy Curve:<ins>
+  Tracks and plots the loss and accuracy per epoch to visualize learning progress and detect overfitting.
 
-Need inspiration?  Here are some data sets you could use:
-- **Images**: [CIFAR-100](https://www.cs.toronto.edu/~kriz/cifar.html), [Fashion MNIST](https://github.com/zalandoresearch/fashion-mnist)
-- **Text**: [20 Newsgroups](http://qwone.com/~jason/20Newsgroups/), [IMDb Reviews](https://www.tensorflow.org/datasets/catalog/imdb_reviews)
-- **Transfer Learning**: [Flowers Recognition](https://www.kaggle.com/alxmamaev/flowers-recognition)
+### ResNet18
 
+Overall, the model performance is good, almost perfect for deployment in the real world.  The accuracy rate is 99.7%  The model is suitable for detecting most diseases but less so for Potato healthy, Grape Esca, Grape Black Rot, Corn Northern Light Blight, and Corn Gray Leaf Spot. 
 
-### Project Phases
+### ViT
 
-1. **Data Set Exploration and Preprocessing**
-   - Define a clear problem statment for your project.
-   - Describe the data set and its relevance to your project.
-   - Visualize the data set (e.g., sample images, class distribution).
-   - Preprocess the data to prepare it for training (e.g., normalization, tokenization, augmentation).
+Overall, the model performance is good for deployment in the real world.  The accuracy rate is 99.12%.  The model is suitable for detecting most diseases, except for the following 18 classifications:
 
-2. **Model Design and Implementation**
-   - Choose an appropriate architecture:
-     - **CNNs** for image data.
-     - **RNNs** for sequential data.
-     - **Transfer Learning** for pre-trained models.
-   - Implement the architecture in PyTorch or Keras, documenting your decisions (e.g., choice of layers, activation functions).
-
-3. **Training and Optimization**
-   - Train the model on the data set, using an appropriate optimizer and loss function.
-   - Experiment with techniques like learning rate tuning, dropout, and different optimizers.
-
-4. **Evaluation**
-   - Evaluate your model’s performance on a validation or test set.
-   - Use appropriate metrics such as accuracy, precision/recall, or F1 score, depending on the task.
-   - Visualize results (e.g., confusion matrix, loss/accuracy plots).
-
-5. **Reflection and Documentation**
-   - Summarize the strengths and weaknesses of your model.
-   - Discuss potential improvements and additional experiments you would try with more time.
-
-6. **Presentation**
-   - **Must be within a time limit of 8 minutes.**
-   - Use Google Slides or some other visual aid (Keynote, Powerpoint, etc).
-   - Consider the audience.
-   - Start with the **data science problem**.
-   - Use visuals that are appropriately scaled and interpretable.
-   - Talk about your procedure/methodology (high level).
-   - Talk about your primary findings.
-   - Make sure you provide **clear recommendations** that follow logically from your analyses and narrative and answer your data science problem.
-
-   Be sure to rehearse and time your presentation before class.
-
+Apple_Black_rot, Apple_Healthy
+Blueberry_healthy
+Cherry_Powdery_mildew, Cherry_healthy
+Corn_Gray_leaf_spot, Corn_Northern_Leaf_Blight
+Grape_Black_rot, Grape_Esca_(Black_Measles), 
+Grape_Leaf_blight_(Isariopsis_Leaf_Spot), Grape___healthy
+Peach___healthy
+Pepper,bell_Bacterial_spot, Pepper,bell_healthy
+Potato___Early_blight, Potato___Late_blight, Potato___healthy
+Strawberry_Leaf_scorch, Strawberry_healthy
+                              
 ---
 
-## Rubric
+## Key Takeaways 
 
-We will evaluate your project (for the most part) using the following criteria.  You should make sure that you consider and/or follow most if not all of the considerations/recommendations outlined below **while** working through your project.
+Best Model: ResNet18 by .55% + far fewer w/less than perfect precision-recall crops
 
-**Scores will be out of 27 points based on the 9 items in the rubric.** 
-*3 points per section*
+On it's own, Vision Transformer is a pretty good model.  However, in comparison to ResNet18, it's slightly more inaccurate.  To say that this is always the case though is difficult, because in hindsight, the ResNet18 code could be made more efficient, and only 1 run with default paramaters were run for each models.  For a thorough investigation/exploration, multiple runs at different parameters need to be done.
 
-| Score | Interpretation |
-| --- | --- |
-| **0** | *Project fails to meet the minimum requirements for this item.* |
-| **1** | *Project meets the minimum requirements for this item, but falls significantly short of portfolio-ready expectations.* |
-| **2** | *Project exceeds the minimum requirements for this item, but falls short of portfolio-ready expectations.* |
-| **3** | *Project meets or exceeds portfolio-ready expectations; demonstrates a thorough understanding of every outlined consideration.* |
+Next time, given more time or better access to GPU's, I'd run the whole dataset to add more learnings to the models.  I'd also experiment with some of the fine-tuning for comparisons..
 
-### The Project Process
+Learned that creating efficient codes to run models is critical and to plan ahead on what needs to be collected from the models.  If they are time intensive, don't want to realize later that some data needed to be collected too late.
 
-1. **Data Set Exploration and Preprocessing**
-   - Is there a clear problem statement for the project?
-   - Is it clear what the learner plans to do?
-   - Is the data set diverse, challenging, and well-documented?
-   - Are missing values imputed appropriately?
-   - Are distributions examined and described?
-   - Are outliers identified and addressed?
-   - Are appropriate summary statistics provided?
-   - Are steps taken during data cleaning and EDA framed appropriately?
-   - Does the learner address whether or not they are likely to be able to answer their problem statement with the provided data given what they've discovered during EDA?
-   - Are categorical variables one-hot encoded?
-   - Have the data been scaled appropriately?
-   - Does the learner apply feature selection?
-   - Does the learner properly split and/or sample the data for validation/training purposes?
-
-2. **Model Design and Implementation**
-   - Is the model architecture appropriate and well-justified?
-   - Does the learner explain how the model works and evaluate its performance successes/downfalls?
-   - Does the learner document key modeling decisions that they ahve made, e.g. choice of layers and activation functions?
-
-3. **Training and Optimization**
-   - Is training thorough, with experimentation?
-   - Is the model trained on the data set using an appropriate optimizer and loss function?
-   - Does the learner experiment with techniques like learning rate tuning, dropout, and different optimizers?
-
-4. **Evaluation**
-   - Does the learner accurately identify the baseline score?
-   - Does the learner evaluate their model’s performance on a validation or test set?
-   - Does the learner select and use metrics relevant to the problem objective and appropriate to the task?
-   - Does the learner visualize the results of modeling?
-   - Does the learner interpret the results of their model for purposes of inference?
-
-5. **Reflection and Documentation**
-   - Does the learner summarize the strengths and weaknesses of their model?
-   - Does the learner provide appropriate context to connect individual steps back to the overall project?
-   - Is it clear how the final recommendations were reached?
-   - Are the conclusions/recommendations clearly stated?
-   - Does the conclusion answer the original problem statement?
-   - Does the learner discuss potential improvements and additional experiments they would try if they had more time?
-
-6. **Presentation**
-   - Is the problem statement clearly presented?
-   - Does a strong narrative run through the presentation building toward a final conclusion?
-   - Are the conclusions/recommendations clearly stated?
-   - Is the level of technicality appropriate for the intended audience?
-   - Is the learner substantially over or under time?
-   - Does the learner appropriately pace their presentation?
-   - Does the learner deliver their message with clarity and volume?
-   - Are appropriate visualizations generated for the intended audience?
-   - Are visualizations necessary and useful for supporting conclusions/explaining findings?
-
-
-### Organization and Professionalism
-
-**Project Organization**
-- Are modules imported correctly (using appropriate aliases)?
-- Are data imported/saved using relative paths?
-- Does the README provide a good executive summary of the project?
-- Is markdown formatting used appropriately to structure notebooks?
-- Are there an appropriate amount of comments to support the code?
-- Are files & directories organized correctly?
-- Are there unnecessary files included?
-- Do files and directories have well-structured, appropriate, consistent names?
-
-**Visualizations**
-- Are sufficient visualizations provided?
-- Do plots accurately demonstrate valid relationships?
-- Are plots labeled properly?
-- Are plots interpreted appropriately?
-- Are plots formatted and scaled appropriately for inclusion in a notebook-based technical report?
-
-**Python Syntax and Control Flow**
-- Is care taken to write human readable code?
-- Is the code syntactically correct (no runtime errors)?
-- Does the code generate desired results (logically correct)?
-- Are libraries used appropriately?
-
-
-In order to pass the project, learners must earn a minimum score of 1 for each category.
-- Earning below a 1 in one or more of the above categories would result in a failing project.
-- While a minimum of 1 in each category is the required threshold for graduation, learners should aim to earn at least an average of 1.5 across each category. An average score below 1.5, while it may be passing, means learners may want to solicit specific feedback in order to significantly improve the project before showcasing it as part of a portfolio or the job search.
-
-### REMEMBER:
-
-This is a learning environment and you are encouraged to try new things, even if they don't work out as well as you planned! While this rubric outlines what we look for in a _good_ project, it is up to you to go above and beyond to create a _great_ project. **Learn from your failures and you'll be prepared to succeed in the workforce**.
+In the real-world, creation of an app or website where farmers could upload photos for the detection of diseases/parasites would allow the information to become wide-spread while adding more data/images to the datasets.
 
 ---
